@@ -119,9 +119,12 @@ const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => (
       <div className="text-center mb-5">
         <span className="font-extrabold text-lg tracking-tight">SELL SMART</span>
         <span className="ml-2 text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">AI</span>
-        <p className="mt-3 text-sm text-slate-300 leading-relaxed">
-          Real-time monitoring of your DTC sales velocity, net profit margins, inventory depletion alerts, and marketing copy generation.
-        </p>
+        <h2 className="mt-3 text-base font-extrabold text-white leading-snug">
+  Manage Your Small Business Smarter with <span className="text-emerald-400">SELL SMART AI</span>
+</h2>
+<p className="mt-2 text-sm text-slate-300 leading-relaxed">
+  SELL SMART AI brings small business management software into one dashboard. Calculate sales and profits, manage orders and inventory, and create SEO-friendly product descriptions and Instagram marketing content with AI tools for online sellers.
+</p>
       </div>
       {children}
     </div>
