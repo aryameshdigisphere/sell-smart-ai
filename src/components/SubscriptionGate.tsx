@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { Lock, Loader2, CalendarClock, LogOut } from 'lucide-react';
 import { Session } from '@supabase/supabase-js';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { setStorageUser } from '../utils/userStorage';
 import { startSubscriptionCheckout } from '../lib/payments';
 import { CURRENCIES, CURRENCY_NAMES, Currency, PRICE_LABELS } from '../../shared/pricing';
 import { BrandBadge } from './BrandBadge';
@@ -30,8 +31,14 @@ export const SubscriptionGate: React.FC<GateProps> = ({ children }) => {
   // Track the session.
   useEffect(() => {
     if (!isSupabaseConfigured) return;
-    supabase.auth.getSession().then(({ data }) => setSession(data.session));
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
+    supabase.auth.getSession().then(({ data }) => {
+      setStorageUser(data.session?.user.id ?? null);
+      setSession(data.session);
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => {
+      setStorageUser(s?.user.id ?? null);
+      setSession(s);
+    });
     return () => sub.subscription.unsubscribe();
   }, []);
 
@@ -56,7 +63,10 @@ export const SubscriptionGate: React.FC<GateProps> = ({ children }) => {
 
   useEffect(() => {
     if (session === undefined) return;
-    if (!session) return setAccess({ state: 'loading' });
+    if (!session) {
+  setAccess({ state: 'loading' });
+  return;
+}
     setAccess({ state: 'loading' });
     loadAccess(session.user.id);
   }, [session]);
@@ -113,9 +123,99 @@ export const SubscriptionGate: React.FC<GateProps> = ({ children }) => {
   );
 };
 
-const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+const SLIDES = [
+  { src: '/00-landing.png', audio: '/00-landing.mp3', title: 'Welcome', text: 'Welcome to SELL SMART AI. AryameshDigiSphere invites you to a 15-day trial, and you can then continue at a very competitive price.' },
+  { src: '/01-overview.png', audio: '/01-overview.mp3', title: 'Overview', text: 'See sales, net profit, margins, and stock alerts in one place.' },
+  { src: '/02-profit-calculator.png', audio: '/02-profit-calculator.mp3', title: 'Profit Calculator', text: 'Break down costs item by item, with margins and break-even price.' },
+  { src: '/03-orders-inventory.png', audio: '/03-orders-inventory.mp3', title: 'Orders & Inventory', text: 'Track stock and orders, and prevent selling items you do not have.' },
+  { src: '/04-content-studio.png', audio: '/04-content-studio.mp3', title: 'Content Studio', text: 'Create SEO listings, social captions, and keywords in seconds.' },
+  { src: '/05-settings.png', audio: '/05-settings.mp3', title: 'Settings', text: 'Choose your currency, brand name, and data backup options.' },
+  { src: '/06-about.png', audio: '/06-about.mp3', title: 'About Us', text: 'Who we are and what SELL SMART AI does.' },
+  { src: '/07-contact.png', audio: '/07-contact.mp3', title: 'Contact Us', text: 'Reach our support team for product, account, or billing questions.' },
+  { src: '/08-pricing.png', audio: '/08-pricing.mp3', title: 'Pricing', text: 'Initial and annual renewal prices, in your chosen currency.' },
+  { src: '/09-terms.png', audio: '/09-terms.mp3', title: 'Terms & Conditions', text: 'The terms for using the software.' },
+  { src: '/10-privacy.png', audio: '/10-privacy.mp3', title: 'Privacy Policy', text: 'How your information is handled.' },
+  { src: '/11-refund.png', audio: '/11-refund.mp3', title: 'Refund Policy', text: 'The refund terms.' },
+  { src: '/12-delivery.png', audio: '/12-delivery.mp3', title: 'Delivery Policy', text: 'Delivery and dispatch terms.' },
+];
+
+const PageSlides: React.FC = () => {
+  const [i, setI] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [voiceOn, setVoiceOn] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  // Silent slideshow: advance every 6 seconds unless hovered or voice is playing.
+  useEffect(() => {
+    if (voiceOn || paused) return;
+    const t = setInterval(() => setI((n) => (n + 1) % SLIDES.length), 6000);
+    return () => clearInterval(t);
+  }, [voiceOn, paused]);
+
+  // Voice tour: play the narration for the current slide.
+  useEffect(() => {
+    const a = audioRef.current;
+    if (!a) return;
+    if (!voiceOn) {
+      a.pause();
+      return;
+    }
+    a.src = SLIDES[i].audio;
+    a.play().catch(() => setVoiceOn(false));
+  }, [i, voiceOn]);
+
+  // When a narration ends, move to the next slide. Stop after the last one.
+  const onEnded = () => {
+    if (i === SLIDES.length - 1) {
+      setVoiceOn(false);
+      setI(0);
+    } else {
+      setI((n) => n + 1);
+    }
+  };
+
+  const go = (step: number) => setI((n) => (n + step + SLIDES.length) % SLIDES.length);
+  const s = SLIDES[i];
+
+  return (
+    <div
+      className="hidden md:block fixed inset-0 z-0 bg-slate-950"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+    >
+      <img src={s.src} alt={s.title} className="w-full h-full object-cover opacity-30" />
+      <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-slate-950/20" />
+      <audio ref={audioRef} onEnded={onEnded} preload="none" />
+      <div className="absolute bottom-10 left-0 right-0 px-10 text-center">
+        <p className="text-emerald-400 text-xs font-bold tracking-widest uppercase">{s.title}</p>
+        <p className="mt-2 text-xl text-white font-semibold">{s.text}</p>
+        <div className="mt-5 flex items-center justify-center gap-4">
+          <button onClick={() => go(-1)} className="px-3 py-1 rounded bg-slate-800 text-slate-200">‹</button>
+          <div className="flex gap-1.5">
+            {SLIDES.map((_, n) => (
+              <button
+                key={n}
+                onClick={() => setI(n)}
+                aria-label={`Slide ${n + 1}`}
+                className={`h-2 w-2 rounded-full ${n === i ? 'bg-emerald-400' : 'bg-slate-600'}`}
+              />
+            ))}
+          </div>
+          <button onClick={() => go(1)} className="px-3 py-1 rounded bg-slate-800 text-slate-200">›</button>
+        </div>
+        <button
+          onClick={() => setVoiceOn((v) => !v)}
+          className="mt-4 px-4 py-2 rounded-lg border border-emerald-500 text-emerald-400 text-sm font-semibold hover:bg-emerald-500/10"
+        >
+          {voiceOn ? 'Stop voice tour' : 'Play voice tour'}
+        </button>
+      </div>
+    </div>
+  );
+};
+const Shell: React.FC<{ children: React.ReactNode; showSlides?: boolean }> = ({ children, showSlides = false }) => (
   <div className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center p-4">
-    <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+    <div className="w-full max-w-md relative z-10 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
       <div className="text-center mb-5">
         <span className="font-extrabold text-lg tracking-tight">SELL SMART</span>
         <span className="ml-2 text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">AI</span>
@@ -270,7 +370,7 @@ const pay = async () => {
         {busy ? 'Working…' : expiredAt ? 'Renew access' : 'Subscribe now'}
       </button>
       {message && <p className={`text-xs ${message.error ? 'text-rose-400' : 'text-slate-300'}`}>{message.text}</p>}
-      <button onClick={() => supabase.auth.signOut()} className="text-xs text-slate-500 hover:text-slate-300 inline-flex items-center gap-1">
+      <button onClick={async () => { await supabase.auth.signOut(); window.location.reload(); }} className="text-xs text-slate-500 hover:text-slate-300 inline-flex items-center gap-1">
         <LogOut className="h-3 w-3" /> Sign out ({email})
       </button>
     </div>

@@ -18,6 +18,7 @@ import { ContentStudioTab } from './components/ContentStudioTab';
 import { SettingsTab } from './components/SettingsTab';
 import { ResetConfirmModal } from './components/ResetConfirmModal';
 import { SubscriptionGate } from './components/SubscriptionGate';
+import { userKey } from './utils/userStorage';
 
 function Dashboard() {
   // Navigation State
@@ -25,18 +26,18 @@ function Dashboard() {
 
   // Currency State (default USD)
   const [currency, setCurrency] = useState<Currency>(() => {
-    const saved = localStorage.getItem('sell_smart_currency');
+    const saved = localStorage.getItem(userKey('sell_smart_currency'));
     return (saved as Currency) || 'USD';
   });
 
   useEffect(() => {
-    localStorage.setItem('sell_smart_currency', currency);
+    localStorage.setItem(userKey('sell_smart_currency'), currency);
   }, [currency]);
 
   // Products State
   const [products, setProducts] = useState<Product[]>(() => {
     try {
-      const saved = localStorage.getItem('sell_smart_products');
+      const saved = localStorage.getItem(userKey('sell_smart_products'));
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) return parsed;
@@ -48,13 +49,13 @@ function Dashboard() {
   });
 
   useEffect(() => {
-    localStorage.setItem('sell_smart_products', JSON.stringify(products));
+    localStorage.setItem(userKey('sell_smart_products'), JSON.stringify(products));
   }, [products]);
 
   // Orders State
   const [orders, setOrders] = useState<Order[]>(() => {
     try {
-      const saved = localStorage.getItem('sell_smart_orders');
+      const saved = localStorage.getItem(userKey('sell_smart_orders'));
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) return parsed;
@@ -66,13 +67,13 @@ function Dashboard() {
   });
 
   useEffect(() => {
-    localStorage.setItem('sell_smart_orders', JSON.stringify(orders));
+    localStorage.setItem(userKey('sell_smart_orders'), JSON.stringify(orders));
   }, [orders]);
 
   // Saved Calculator Scenarios
   const [savedScenarios, setSavedScenarios] = useState<SavedScenario[]>(() => {
     try {
-      const saved = localStorage.getItem('sell_smart_scenarios');
+      const saved = localStorage.getItem(userKey('sell_smart_scenarios'));
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) return parsed;
@@ -84,13 +85,13 @@ function Dashboard() {
   });
 
   useEffect(() => {
-    localStorage.setItem('sell_smart_scenarios', JSON.stringify(savedScenarios));
+    localStorage.setItem(userKey('sell_smart_scenarios'), JSON.stringify(savedScenarios));
   }, [savedScenarios]);
 
   // Saved Copy Library
   const [savedCopyList, setSavedCopyList] = useState<SavedCopy[]>(() => {
     try {
-      const saved = localStorage.getItem('sell_smart_copy');
+      const saved = localStorage.getItem(userKey('sell_smart_copy'));
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed)) return parsed;
@@ -102,7 +103,7 @@ function Dashboard() {
   });
 
   useEffect(() => {
-    localStorage.setItem('sell_smart_copy', JSON.stringify(savedCopyList));
+    localStorage.setItem(userKey('sell_smart_copy'), JSON.stringify(savedCopyList));
   }, [savedCopyList]);
 
   // Reset Modal
@@ -307,10 +308,10 @@ function Dashboard() {
     setOrders(INITIAL_ORDERS);
     setSavedScenarios(INITIAL_SCENARIOS);
     setSavedCopyList([]);
-    localStorage.removeItem('sell_smart_products');
-    localStorage.removeItem('sell_smart_orders');
-    localStorage.removeItem('sell_smart_scenarios');
-    localStorage.removeItem('sell_smart_copy');
+    localStorage.removeItem(userKey('sell_smart_products'));
+    localStorage.removeItem(userKey('sell_smart_orders'));
+    localStorage.removeItem(userKey('sell_smart_scenarios'));
+    localStorage.removeItem(userKey('sell_smart_copy'));
   };
 
   const handleClearAll = () => {
@@ -318,10 +319,10 @@ function Dashboard() {
     setOrders([]);
     setSavedScenarios([]);
     setSavedCopyList([]);
-    localStorage.removeItem('sell_smart_products');
-    localStorage.removeItem('sell_smart_orders');
-    localStorage.removeItem('sell_smart_scenarios');
-    localStorage.removeItem('sell_smart_copy');
+    localStorage.removeItem(userKey('sell_smart_products'));
+    localStorage.removeItem(userKey('sell_smart_orders'));
+    localStorage.removeItem(userKey('sell_smart_scenarios'));
+    localStorage.removeItem(userKey('sell_smart_copy'));
   };
 
   const handleImportAllData = (backup: any) => {
@@ -338,7 +339,7 @@ function Dashboard() {
       setSavedCopyList(backup.savedCopyList);
     }
     if (Array.isArray(backup.history)) {
-      localStorage.setItem('sell_smart_content_history', JSON.stringify(backup.history));
+      localStorage.setItem(userKey('sell_smart_content_history'), JSON.stringify(backup.history));
     }
   };
 
@@ -433,14 +434,7 @@ function Dashboard() {
             <span>•</span>
             <span>Ecommerce Profit Engineering & Inventory Suite</span>
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-slate-400">
-            <a href="/about" className="hover:text-emerald-400 underline underline-offset-2">About</a>
-            <a href="/contact" className="hover:text-emerald-400 underline underline-offset-2">Contact</a>
-            <a href="/pricing" className="hover:text-emerald-400 underline underline-offset-2">Pricing</a>
-            <a href="/terms" className="hover:text-emerald-400 underline underline-offset-2">Terms</a>
-            <a href="/privacy" className="hover:text-emerald-400 underline underline-offset-2">Privacy</a>
-            <a href="/refund-policy" className="hover:text-emerald-400 underline underline-offset-2">Refunds</a>
-            <a href="/delivery-policy" className="hover:text-emerald-400 underline underline-offset-2">Delivery</a>
+          <div className="flex items-center gap-4 text-slate-400">
             <span>Client Currency: <strong className="text-slate-200">{currency}</strong></span>
             <span>•</span>
             <button

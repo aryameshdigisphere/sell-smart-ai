@@ -1,4 +1,4 @@
-export type Currency = 'USD' | 'GBP' | 'CAD' | 'AUD' | 'INR';
+export type Currency = 'USD' | 'GBP' | 'CAD' | 'AUD';
 
 export interface CurrencyConfig {
   code: Currency;
@@ -92,11 +92,11 @@ export type ContentTone =
   | 'Emotional' 
   | 'Sales-focused';
 
-export type TargetCountry = 'USA' | 'UK' | 'Canada' | 'Australia' | 'India';
+export type TargetCountry = 'USA' | 'UK' | 'Canada' | 'Australia';
 
 export type SearchIntent = 'transactional' | 'commercial' | 'informational';
 
-export type SocialPlatform = 'Instagram' | 'Facebook' | 'Pinterest' | 'YouTube';
+export type SocialPlatform = 'Instagram' | 'Facebook' | 'Pinterest';
 
 export interface SEOKeywordsData {
   primaryKeywords: string[]; // 5-10

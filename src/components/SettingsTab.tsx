@@ -1,3 +1,4 @@
+import { userKey } from '../utils/userStorage';
 import React, { useState, useEffect } from 'react';
 import { 
   Settings as SettingsIcon, 
@@ -57,20 +58,20 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
 }) => {
   // Store Settings (saved in localStorage)
   const [storeName, setStoreName] = useState(() => {
-    return localStorage.getItem('sell_smart_store_name') || 'Artisan Goods & Gifts';
+    return localStorage.getItem(userKey('sell_smart_store_name')) || 'Artisan Goods & Gifts';
   });
 
   const [defaultCountry, setDefaultCountry] = useState<TargetCountry>(() => {
-    return (localStorage.getItem('sell_smart_default_country') as TargetCountry) || 'USA';
+    return (localStorage.getItem(userKey('sell_smart_default_country')) as TargetCountry) || 'USA';
   });
 
   const [canadianEnglish, setCanadianEnglish] = useState<boolean>(() => {
-    const val = localStorage.getItem('sell_smart_canadian_english');
+    const val = localStorage.getItem(userKey('sell_smart_canadian_english'));
     return val === null ? true : val === 'true';
   });
 
   const [defaultTone, setDefaultTone] = useState<ContentTone>(() => {
-    return (localStorage.getItem('sell_smart_default_tone') as ContentTone) || 'Friendly';
+    return (localStorage.getItem(userKey('sell_smart_default_tone')) as ContentTone) || 'Friendly';
   });
 
   const [copiedKeyGuide, setCopiedKeyGuide] = useState(false);
@@ -160,19 +161,19 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
 
   // Sync settings
   useEffect(() => {
-    localStorage.setItem('sell_smart_store_name', storeName);
+    localStorage.setItem(userKey('sell_smart_store_name'), storeName);
   }, [storeName]);
 
   useEffect(() => {
-    localStorage.setItem('sell_smart_default_country', defaultCountry);
+    localStorage.setItem(userKey('sell_smart_default_country'), defaultCountry);
   }, [defaultCountry]);
 
   useEffect(() => {
-    localStorage.setItem('sell_smart_canadian_english', String(canadianEnglish));
+    localStorage.setItem(userKey('sell_smart_canadian_english'), String(canadianEnglish));
   }, [canadianEnglish]);
 
   useEffect(() => {
-    localStorage.setItem('sell_smart_default_tone', defaultTone);
+    localStorage.setItem(userKey('sell_smart_default_tone'), defaultTone);
   }, [defaultTone]);
 
   // Compute localStorage byte usage
@@ -200,7 +201,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
       orders,
       savedScenarios,
       savedCopyList,
-      history: JSON.parse(localStorage.getItem('sell_smart_content_history') || '[]'),
+      history: JSON.parse(localStorage.getItem(userKey('sell_smart_content_history')) || '[]'),
     };
 
     const blob = new Blob([JSON.stringify(fullBackup, null, 2)], { type: 'application/json' });

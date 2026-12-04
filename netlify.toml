@@ -16,3 +16,7 @@
   from = "/*"
   to = "/index.html"
   status = 200
+  [dev]
+  command = "npx vite --port 5173 --strictPort"
+  targetPort = 5173
+  port = 8888

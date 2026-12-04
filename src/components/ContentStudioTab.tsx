@@ -1,3 +1,4 @@
+import { userKey } from '../utils/userStorage';
 import React, { useState, useEffect } from 'react';
 import { 
   Sparkles, 
@@ -10,7 +11,6 @@ import {
   Hash, 
   Instagram, 
   Facebook, 
-  Youtube, 
   Pin as PinterestIcon, 
   FileText, 
   Heart, 
@@ -94,7 +94,7 @@ export const ContentStudioTab: React.FC<ContentStudioTabProps> = ({
   // Preloaded Templates State with localStorage persistence
   const [templatesList, setTemplatesList] = useState<PreloadedProductTemplate[]>(() => {
     try {
-      const saved = localStorage.getItem('sell_smart_templates');
+      const saved = localStorage.getItem(userKey('sell_smart_templates'));
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) return parsed;
@@ -106,7 +106,7 @@ export const ContentStudioTab: React.FC<ContentStudioTabProps> = ({
   });
 
   useEffect(() => {
-    localStorage.setItem('sell_smart_templates', JSON.stringify(templatesList));
+    localStorage.setItem(userKey('sell_smart_templates'), JSON.stringify(templatesList));
   }, [templatesList]);
 
   // Edit Template Modal state & expanded template
@@ -124,7 +124,7 @@ export const ContentStudioTab: React.FC<ContentStudioTabProps> = ({
   // History state (stored in localStorage)
   const [generationHistory, setGenerationHistory] = useState<ContentGenerationHistoryItem[]>(() => {
     try {
-      const saved = localStorage.getItem('sell_smart_content_history');
+      const saved = localStorage.getItem(userKey('sell_smart_content_history'));
       if (saved) return JSON.parse(saved);
     } catch (e) {
       console.error('Error loading content history:', e);
@@ -133,7 +133,7 @@ export const ContentStudioTab: React.FC<ContentStudioTabProps> = ({
   });
 
   useEffect(() => {
-    localStorage.setItem('sell_smart_content_history', JSON.stringify(generationHistory));
+    localStorage.setItem(userKey('sell_smart_content_history'), JSON.stringify(generationHistory));
   }, [generationHistory]);
 
   // Drawer / Modal toggles
@@ -596,7 +596,6 @@ export const ContentStudioTab: React.FC<ContentStudioTabProps> = ({
     { code: 'UK', label: 'United Kingdom', flag: '🇬🇧' },
     { code: 'Canada', label: 'Canada', flag: '🇨🇦' },
     { code: 'Australia', label: 'Australia', flag: '🇦🇺' },
-    { code: 'India', label: 'India', flag: '🇮🇳' },
   ];
 
   // Search intent options
@@ -1208,7 +1207,6 @@ export const ContentStudioTab: React.FC<ContentStudioTabProps> = ({
                     { id: 'Instagram' as SocialPlatform, label: 'Instagram', icon: Instagram },
                     { id: 'Facebook' as SocialPlatform, label: 'Facebook', icon: Facebook },
                     { id: 'Pinterest' as SocialPlatform, label: 'Pinterest', icon: PinterestIcon },
-                    { id: 'YouTube' as SocialPlatform, label: 'YouTube', icon: Youtube },
                   ].map((p) => {
                     const Icon = p.icon;
                     const isSelected = socialPlatform === p.id;

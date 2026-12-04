@@ -1,0 +1,6 @@
+{
+  "name": "SELL SMART AI Walkthrough Studio",
+  "description": "Synchronized product walkthrough video studio, Gemini TTS voiceover generator, and lightweight MP4 exporter for SELL SMART AI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
