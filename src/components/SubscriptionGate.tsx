@@ -91,7 +91,7 @@ export const SubscriptionGate: React.FC<GateProps> = ({ children }) => {
     return <Shell><Loader2 className="h-6 w-6 animate-spin text-emerald-400 mx-auto" /></Shell>;
   }
 
-  if (!session) return <Shell><LoginForm /></Shell>;
+  if (!session) return <Shell showSlides><LoginForm /></Shell>;
 
   if (access.state === 'loading') {
     return <Shell><Loader2 className="h-6 w-6 animate-spin text-emerald-400 mx-auto" /></Shell>;
@@ -179,7 +179,7 @@ const PageSlides: React.FC = () => {
 
   return (
     <div
-      className="hidden md:block fixed inset-0 z-0 bg-slate-950"
+      className="hidden md:block relative min-h-screen overflow-hidden bg-slate-950"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
@@ -214,19 +214,22 @@ const PageSlides: React.FC = () => {
   );
 };
 const Shell: React.FC<{ children: React.ReactNode; showSlides?: boolean }> = ({ children, showSlides = false }) => (
-  <div className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center p-4">
-    <div className="w-full max-w-md relative z-10 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
-      <div className="text-center mb-5">
-        <span className="font-extrabold text-lg tracking-tight">SELL SMART</span>
-        <span className="ml-2 text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">AI</span>
-        <h2 className="mt-3 text-base font-extrabold text-white leading-snug">
-  Manage Your Small Business Smarter with <span className="text-emerald-400">SELL SMART AI</span>
-</h2>
-<p className="mt-2 text-sm text-slate-300 leading-relaxed">
-  SELL SMART AI brings small business management software into one dashboard. Calculate sales and profits, manage orders and inventory, and create SEO-friendly product descriptions and Instagram marketing content with AI tools for online sellers.
-</p>
+  <div className={`min-h-screen bg-[#060A13] text-slate-100 grid grid-cols-1 ${showSlides ? 'md:grid-cols-[55fr_45fr]' : ''}`}>
+    {showSlides && <PageSlides />}
+    <div className="flex items-center justify-center p-4">
+      <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+        <div className="text-center mb-5">
+          <span className="font-extrabold text-lg tracking-tight">SELL SMART</span>
+          <span className="ml-2 text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">AI</span>
+          <h2 className="mt-3 text-base font-extrabold text-white leading-snug">
+            Manage Your Small Business Smarter with <span className="text-emerald-400">SELL SMART AI</span>
+          </h2>
+          <p className="mt-2 text-sm text-slate-300 leading-relaxed">
+            SELL SMART AI brings small business management software into one dashboard. Calculate sales and profits, manage orders and inventory, and create SEO-friendly product descriptions and Instagram marketing content with AI tools for online sellers.
+          </p>
+        </div>
+        {children}
       </div>
-      {children}
     </div>
   </div>
 );
