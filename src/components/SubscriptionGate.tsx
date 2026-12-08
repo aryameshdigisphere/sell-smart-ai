@@ -143,8 +143,7 @@ const PageSlides: React.FC = () => {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   const [voiceOn, setVoiceOn] = useState(false);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-
+  
   // Silent slideshow: advance every 6 seconds unless hovered or voice is playing.
   useEffect(() => {
     if (voiceOn || paused) return;
@@ -152,28 +151,35 @@ const PageSlides: React.FC = () => {
     return () => clearInterval(t);
   }, [voiceOn, paused]);
 
-  // Voice tour: play the narration for the current slide.
+    // Voice tour: read the current slide's text with the browser's built-in voice.
   useEffect(() => {
-    const a = audioRef.current;
-    if (!a) return;
-    if (!voiceOn) {
-      a.pause();
+    if (!voiceOn || !('speechSynthesis' in window)) {
+      window.speechSynthesis?.cancel();
       return;
     }
-    a.src = SLIDES[i].audio;
-    a.play().catch(() => setVoiceOn(false));
+    let active = true;
+    const u = new SpeechSynthesisUtterance(SLIDES[i].text);
+    u.lang = 'en-US';
+    u.rate = 0.95;
+    u.onend = () => {
+      if (!active) return;
+      if (i === SLIDES.length - 1) {
+        setVoiceOn(false);
+        setI(0);
+      } else {
+        setI((n) => n + 1);
+      }
+    };
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+    return () => {
+      active = false;
+      window.speechSynthesis.cancel();
+    };
   }, [i, voiceOn]);
 
   // When a narration ends, move to the next slide. Stop after the last one.
-  const onEnded = () => {
-    if (i === SLIDES.length - 1) {
-      setVoiceOn(false);
-      setI(0);
-    } else {
-      setI((n) => n + 1);
-    }
-  };
-
+  
   const go = (step: number) => setI((n) => (n + step + SLIDES.length) % SLIDES.length);
   const s = SLIDES[i];
 
@@ -185,7 +191,6 @@ const PageSlides: React.FC = () => {
     >
       <img src={s.src} alt={s.title} className="w-full h-full object-cover opacity-30" />
       <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-slate-950/20" />
-      <audio ref={audioRef} onEnded={onEnded} preload="none" />
       <div className="absolute bottom-10 left-0 right-0 px-10 text-center">
         <p className="text-emerald-400 text-xs font-bold tracking-widest uppercase">{s.title}</p>
         <p className="mt-2 text-xl text-white font-semibold">{s.text}</p>
