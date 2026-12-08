@@ -13,11 +13,13 @@ for (const route of routes) {
 
   // Function replacers stop "$" in the content from being read as a pattern.
   const html = template
-    .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${title}</title>`)
-    .replace(/<meta name="description"[^>]*>/, '')
-    .replace('</head>', () =>
-      `  <meta name="description" content="${description}" />\n` +
-      `  <link rel="canonical" href="${SITE}/${route}" />\n</head>`)
+  .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${title}</title>`)
+  .replace(/<meta\s+name="description"[^>]*>/, '')
+  .replace(/<link\s+rel="canonical"[^>]*>/, '')
+  .replace('</head>', () =>
+    `  <meta name="description" content="${description}" />\n` +
+    `  <link rel="canonical" href="${SITE}/${route}" />\n</head>`
+  )
     .replace('<div id="root"></div>', () => `<div id="root">${body}</div>`);
 
   mkdirSync(`dist/${route}`, { recursive: true });
