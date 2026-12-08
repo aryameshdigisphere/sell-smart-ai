@@ -189,7 +189,7 @@ const PageSlides: React.FC = () => {
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      <img src={s.src} alt={s.title} className="w-full h-full object-cover opacity-30" />
+          <img src={s.src} alt={s.title} className="absolute inset-0 w-full h-full object-cover opacity-40" />
       <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-slate-950/20" />
       <div className="absolute bottom-10 left-0 right-0 px-10 text-center">
         <p className="text-emerald-400 text-xs font-bold tracking-widest uppercase">{s.title}</p>
