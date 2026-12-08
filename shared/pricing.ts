@@ -16,7 +16,6 @@ export const CURRENCY_NAMES: Record<Currency, string> = {
   AUD: 'Australian Dollar (A$)',
 };
 
-// Customer prices. International prices include Razorpay's international card fee (3.54%).
 export const PRICES: Record<Currency, Record<Tier, number>> = {
   INR: { first_year: 300000, renewal: 150000 }, // ₹3,000 / ₹1,500
   USD: { first_year: 3500, renewal: 1500 },     // $35 / $15
