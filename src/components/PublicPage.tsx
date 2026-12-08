@@ -10,7 +10,7 @@ export function publicRoute(pathname: string): Route | null {
   return null;
 }
 
-const META: Record<Route, { title: string; description: string }> = {
+export const META: Record<Route, { title: string; description: string }> = {
   features: {
     title: 'SELL SMART AI: Profit Calculator, Inventory & Order Tool for Online Sellers',
     description:
