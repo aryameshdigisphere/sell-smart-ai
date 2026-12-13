@@ -288,6 +288,18 @@ const LoginForm: React.FC = () => {
       <button type="button" onClick={() => setIsSignUp(!isSignUp)} className="w-full text-xs text-slate-400 hover:text-slate-200 underline">
         {isSignUp ? 'Already have an account? Sign in' : 'New here? Create an account'}
       </button>
+          <button
+        type="button"
+        onClick={() =>
+          supabase.auth.signInWithOAuth({
+            provider: 'google',
+            options: { redirectTo: 'https://sellsmart.aryameshdigisphere.online' },
+          })
+        }
+        className="w-full py-2.5 rounded-lg border border-slate-600 text-slate-100 text-sm font-semibold hover:bg-slate-800"
+      >
+        Continue with Google
+      </button>
     </form>
   );
 };
