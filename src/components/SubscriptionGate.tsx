@@ -185,7 +185,7 @@ const PageSlides: React.FC = () => {
 
   return (
     <div
-      className="hidden md:block relative min-h-screen overflow-hidden bg-slate-950"
+      className="block relative min-h-[300px] md:min-h-screen overflow-hidden bg-slate-950"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
